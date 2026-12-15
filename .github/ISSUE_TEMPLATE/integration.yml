@@ -1,0 +1,80 @@
+name: 🧩 New integration
+description: Propose a library titen should support (a database driver, queue, framework, cache…).
+title: "feat(<area>/<name>): add <library> integration"
+labels: ["integration", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New integrations are how titen grows. Agreeing on the shape first saves everyone time: once we're aligned,
+        the [contributing guide](https://github.com/jangkau-solusi-digital/titen/blob/main/CONTRIBUTING.md#adding-a-new-integration)
+        has the checklist.
+
+  - type: input
+    id: library
+    attributes:
+      label: Library
+      description: Import path and the version you'd target.
+      placeholder: github.com/nats-io/nats.go v1.40
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where would it live?
+      options:
+        - http/
+        - db/
+        - queue/
+        - resilience/
+        - a new area (explain below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why titen should support it
+      description: Who uses it, and what goes wrong without titen today (missing traces, unsafe defaults, no metrics…)?
+    validations:
+      required: true
+
+  - type: textarea
+    id: otel
+    attributes:
+      label: Existing OpenTelemetry instrumentation
+      description: Is there an official or community otel package? titen builds on it rather than reimplementing it.
+      placeholder: go.opentelemetry.io/contrib/… or none
+
+  - type: textarea
+    id: defaults
+    attributes:
+      label: Production defaults titen should set
+      description: Timeouts, retries, pool sizes, redaction… and why each one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: telemetry
+    attributes:
+      label: Telemetry
+      description: Spans (names, kinds), metrics (semconv names, bounded labels) and log fields it would emit. How do request ID and trace context cross the boundary?
+    validations:
+      required: true
+
+  - type: textarea
+    id: api
+    attributes:
+      label: API sketch
+      render: go
+      placeholder: |
+        nc, err := titennats.Connect(ctx, titennats.WithURL(os.Getenv("NATS_URL")))
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Commitment
+      options:
+        - label: I'd like to build it (with tests, docs, examples and a bounded Shutdown).
+        - label: I can help maintain it afterwards.

@@ -1,0 +1,30 @@
+# Release versions for titen, read by multimod (go.opentelemetry.io/build-tools/multimod).
+# Lockstep: one module set, one version. Every module below gets the same tag at the same commit
+# (`v0.2.0`, `http/server/v0.2.0`, ...). See RELEASING.md.
+#
+# Adding a module? List it here in the same PR that adds it to go.work (`multimod verify` fails otherwise).
+# Not meant to be imported (tests, demos)? Put it under excluded-modules instead.
+
+module-sets:
+  titen:
+    version: v0.1.0
+    modules:
+      - github.com/jangkau-solusi-digital/titen
+      - github.com/jangkau-solusi-digital/titen/titentest
+      - github.com/jangkau-solusi-digital/titen/resilience
+      - github.com/jangkau-solusi-digital/titen/http/server
+      - github.com/jangkau-solusi-digital/titen/http/client
+      - github.com/jangkau-solusi-digital/titen/http/gin
+      - github.com/jangkau-solusi-digital/titen/grpc/server
+      - github.com/jangkau-solusi-digital/titen/grpc/client
+      - github.com/jangkau-solusi-digital/titen/db/pgx
+      - github.com/jangkau-solusi-digital/titen/db/sqlx
+      - github.com/jangkau-solusi-digital/titen/db/redis
+      - github.com/jangkau-solusi-digital/titen/queue/kafka
+      - github.com/jangkau-solusi-digital/titen/queue/river
+      - github.com/jangkau-solusi-digital/titen/queue/cron
+
+excluded-modules:
+  - github.com/jangkau-solusi-digital/titen/test/e2e
+  - github.com/jangkau-solusi-digital/titen/examples/orders
+  - github.com/jangkau-solusi-digital/titen/tools/docgen

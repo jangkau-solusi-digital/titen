@@ -1,0 +1,81 @@
+name: ✨ Feature request
+description: Suggest a new option, a better default, or an improvement to an existing module.
+title: "feat(<module>): "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! titen's value is in its defaults, so tell us about the problem first: the best solution
+        might be a default rather than a new option. Want titen to support a new library? Use **New integration** instead.
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - core (titen, log, group)
+        - http/server
+        - http/client
+        - http/gin
+        - grpc/server
+        - grpc/client
+        - db/pgx
+        - db/sqlx
+        - db/redis
+        - queue/kafka
+        - queue/river
+        - queue/cron
+        - resilience (ratelimit, retry, breaker)
+        - titentest
+        - dashboards / Alloy (deploy)
+        - tooling / docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+      placeholder: When my service calls a slow partner API, I can't tell from the dashboard whether…
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you'd like
+      description: The behaviour or API you have in mind. A code snippet of how you'd use it helps a lot.
+      render: go
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change is it?
+      options:
+        - A new opt-in option (defaults unchanged)
+        - A change to a default
+        - New telemetry (span, metric or log field)
+        - A new dashboard panel or alert
+        - Docs / examples
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Workarounds you use today, or other libraries that solve it.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: I'd like to implement this myself.

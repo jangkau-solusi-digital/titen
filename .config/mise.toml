@@ -1,0 +1,4 @@
+# Host toolchain for editors (`mise install`). Builds, tests and linters run in Docker through the Makefile.
+[tools]
+go = "1.27.5"
+golangci-lint = "2.14.0"

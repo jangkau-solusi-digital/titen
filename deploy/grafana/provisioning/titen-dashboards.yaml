@@ -1,0 +1,12 @@
+# Grafana file provisioning for the titen dashboards. Mount deploy/grafana/dashboards at the path below
+# (or change it), and drop this file in Grafana's provisioning/dashboards directory.
+apiVersion: 1
+
+providers:
+  - name: titen
+    folder: titen
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/titen
+      foldersFromFilesStructure: false

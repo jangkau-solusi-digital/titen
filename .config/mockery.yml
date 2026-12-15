@@ -1,0 +1,45 @@
+# Test mocks, generated with `make mocks` (mockery v3). Never edit the output by hand: change the interface, then
+# regenerate. Each mock lands in the internal/mocks directory of the module whose tests use it, so no module ships
+# mocks in its public API.
+all: false
+formatter: goimports
+template: testify
+structname: "{{.InterfaceName}}"
+filename: "{{.InterfaceName | snakecase}}.go"
+pkgname: "{{.SrcPackageName}}mock"
+packages:
+  go.opentelemetry.io/otel/sdk/trace:
+    config:
+      dir: internal/mocks/sdktracemock
+      pkgname: sdktracemock
+    interfaces:
+      SpanExporter: {}
+  github.com/jangkau-solusi-digital/titen/internal/runtimemetrics:
+    interfaces:
+      cgroupStats:
+        config:
+          dir: internal/runtimemetrics
+          filename: mock_cgroup_stats_test.go
+          pkgname: runtimemetrics
+          structname: mockCgroupStats
+  github.com/jangkau-solusi-digital/titen/resilience/ratelimit:
+    interfaces:
+      Limiter:
+        configs:
+          - dir: http/server/internal/mocks/ratelimitmock
+          - dir: http/client/internal/mocks/ratelimitmock
+          - dir: grpc/server/internal/mocks/ratelimitmock
+          - dir: http/gin/internal/mocks/ratelimitmock
+          - dir: grpc/client/internal/mocks/ratelimitmock
+  github.com/go-co-op/gocron/v2:
+    config:
+      dir: queue/cron/internal/mocks/gocronmock
+    interfaces:
+      Elector: {}
+      Lock: {}
+      Locker: {}
+  github.com/riverqueue/river:
+    config:
+      dir: queue/river/internal/mocks/rivermock
+    interfaces:
+      ErrorHandler: {}

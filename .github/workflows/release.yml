@@ -1,0 +1,126 @@
+name: Release
+
+# Lockstep releases (see docs/content/docs/contributing/releasing.md):
+# - on pull requests: report incompatible API changes since the last tag, and check release PRs are consistent;
+# - when versions.yaml changes on main: tag every module at that commit (signed), push the tags, publish a
+#   GitHub release, and ask proxy.golang.org to fetch the new versions.
+
+on:
+  pull_request:
+    paths: ["**.go", "**/go.mod", ".config/versions.yaml", "tools/release.sh", "tools/make/**"]
+  push:
+    branches: [main]
+    paths: [".config/versions.yaml"]
+  workflow_dispatch: # re-run tagging for the current versions.yaml version (skips tags that exist)
+
+permissions:
+  contents: read
+
+jobs:
+  api-diff:
+    name: API compatibility
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags, to compare against the last release
+
+      - name: Cache tools built by make
+        uses: actions/cache@v4
+        with:
+          path: .cache/bin
+          key: release-tools-${{ runner.os }}-${{ hashFiles('Makefile', 'tools/make/*.mk') }}
+
+      - name: Incompatible API changes since the last release
+        run: |
+          make api-diff | grep -v '^Ignoring internal' | tee api-diff.txt
+          { echo '### API changes since the last release'; echo '```'; cat api-diff.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release PR is consistent
+        if: startsWith(github.head_ref, 'release/')
+        run: |
+          version=$(bash tools/release.sh version)
+          [ "release/$version" = "$GITHUB_HEAD_REF" ] || { echo "::error::branch $GITHUB_HEAD_REF but versions.yaml says $version"; exit 1; }
+          make release-check
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD 2>/dev/null || true)
+          if [ -n "$last" ] && [ "${last%.*}" = "${version%.*}" ]; then
+            echo "$version is a patch release of $last: the API must stay compatible"
+            STRICT=1 make api-diff
+          fi
+
+  release:
+    name: Tag and publish
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release # holds RELEASE_SIGNING_KEY; its required reviewers approve each release
+    permissions:
+      contents: write # push tags, create the GitHub release
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(bash tools/release.sh version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$version is already tagged, nothing to release"
+          fi
+
+      - name: Cache tools built by make
+        if: steps.version.outputs.exists != 'true'
+        uses: actions/cache@v4
+        with:
+          path: .cache/bin
+          key: release-tools-${{ runner.os }}-${{ hashFiles('Makefile', 'tools/make/*.mk') }}
+
+      - name: Tag every module (signed)
+        if: steps.version.outputs.exists != 'true'
+        env:
+          SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          # GitHub shows a signed tag as Verified only when the tagger email belongs to the account that owns the key.
+          GIT_AUTHOR_NAME: ${{ vars.RELEASE_GIT_NAME || 'github-actions[bot]' }}
+          GIT_AUTHOR_EMAIL: ${{ vars.RELEASE_GIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
+        run: |
+          [ -n "$SIGNING_KEY" ] || { echo "::error::secret RELEASE_SIGNING_KEY is not set (see docs/content/docs/contributing/releasing.md)"; exit 1; }
+          # .cache/ is mounted into the Go container and gitignored, so the key never lands in a commit.
+          mkdir -p .cache && install -m 600 /dev/null .cache/.release-signing-key
+          printf '%s\n' "$SIGNING_KEY" > .cache/.release-signing-key
+          RELEASE_SIGNING_KEY_FILE="$PWD/.cache/.release-signing-key" make release-tag
+          rm -f .cache/.release-signing-key
+
+      - name: Push the tags
+        if: steps.version.outputs.exists != 'true'
+        run: |
+          mapfile -t tags < <(bash tools/release.sh tags)
+          git push origin "${tags[@]/#/refs/tags/}"
+
+      - name: Publish the GitHub release
+        if: steps.version.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          flags=(--verify-tag --generate-notes --title "titen $VERSION")
+          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$VERSION" "${flags[@]}"
+
+      - name: Warm proxy.golang.org
+        if: steps.version.outputs.exists != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for tag in $(bash tools/release.sh tags); do
+            dir=${tag%"$VERSION"}
+            module="github.com/jangkau-solusi-digital/titen${dir:+/${dir%/}}"
+            curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "https://proxy.golang.org/$module/@v/$VERSION.info" && echo
+          done

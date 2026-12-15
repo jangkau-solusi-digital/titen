@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package stock.v1;
+
+option go_package = "github.com/jangkau-solusi-digital/titen/examples/orders/stockpb";
+
+// Stock answers whether a SKU can be ordered.
+service Stock {
+  // Check returns how many units of a SKU are available. It has no side effects, so the titen client retries it.
+  rpc Check(CheckRequest) returns (CheckResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+// CheckRequest names the SKU to check.
+message CheckRequest {
+  string sku = 1;
+}
+
+// CheckResponse is the number of units available.
+message CheckResponse {
+  int32 available = 1;
+}

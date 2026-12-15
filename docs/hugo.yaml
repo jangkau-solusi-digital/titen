@@ -1,0 +1,73 @@
+# Hugo site for titen's documentation: https://jangkau-solusi-digital.github.io/titen/
+# Build with `make docs` (generated package pages, then Hugo) or preview with `make docs-serve`.
+baseURL: https://jangkau-solusi-digital.github.io/titen/
+title: titen
+locale: en-us
+enableGitInfo: false
+enableRobotsTXT: true
+
+module:
+  imports:
+    - path: github.com/imfing/hextra
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true # the landing page lays out the hero with HTML; all content is in this repo
+    parser:
+      attribute:
+        title: true # {#Name} anchors on generated API headings
+  highlight:
+    noClasses: false
+
+menu:
+  main:
+    - name: Docs
+      pageRef: /docs
+      weight: 1
+    - name: Packages
+      pageRef: /docs/packages
+      weight: 2
+    - name: Search
+      weight: 3
+      params:
+        type: search
+    - name: GitHub
+      weight: 4
+      url: https://github.com/jangkau-solusi-digital/titen
+      params:
+        icon: github
+
+params:
+  description: Production defaults and OpenTelemetry for Go services, in one import.
+  navbar:
+    width: wide # match page.width, or the logo and the content start at different x
+    displayTitle: true
+    displayLogo: true
+    logo:
+      path: images/logo.svg
+      width: 32
+      height: 32
+  page:
+    width: wide
+  theme:
+    default: system
+    displayToggle: true
+  footer:
+    width: wide
+    displayCopyright: true
+    displayPoweredBy: true
+  editURL:
+    enable: true
+    base: https://github.com/jangkau-solusi-digital/titen/edit/main/docs/content
+  search:
+    enable: true
+    type: flexsearch
+    flexsearch:
+      index: content
+  highlight:
+    copy:
+      enable: true
+      display: hover
+
+copyright: "MIT License · © 2026 Jangkau Solusi Digital"

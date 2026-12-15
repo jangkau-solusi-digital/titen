@@ -1,0 +1,70 @@
+// Ships the JSON logs titen writes to stdout into Loki, the way you'd run it in production with Grafana Alloy.
+// Containers opt in with the Docker label titen.service=<service name>.
+
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+
+  filter {
+    name   = "label"
+    values = ["titen.service"]
+  }
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_titen_service"]
+    target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_titen_env"]
+    target_label  = "deployment_environment_name"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service_instance_id"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.containers.output
+  relabel_rules = discovery.relabel.containers.rules
+  forward_to    = [loki.process.titen.receiver]
+}
+
+// level becomes a label (few values); trace_id and request_id become structured metadata, so Grafana can jump
+// from a log line to its trace without turning IDs into high-cardinality labels.
+loki.process "titen" {
+  stage.json {
+    expressions = {
+      level      = "level",
+      trace_id   = "trace_id",
+      request_id = "request_id",
+    }
+  }
+
+  stage.labels {
+    values = { level = "" }
+  }
+
+  stage.structured_metadata {
+    values = {
+      trace_id   = "",
+      request_id = "",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = sys.env("LOKI_URL")
+  }
+}

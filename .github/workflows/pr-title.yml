@@ -1,0 +1,36 @@
+name: PR title
+
+# We squash-merge, so the PR title becomes the commit on main and the changelog entry: it must be a Conventional Commit.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  conventional-commit:
+    name: Conventional Commit title
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            docs
+            test
+            refactor
+            style
+            build
+            ci
+            chore
+            revert
+          requireScope: false
+          subjectPattern: ^[a-z].+[^.]$
+          subjectPatternError: |
+            The summary "{subject}" should start with a lower-case letter and not end with a period,
+            e.g. "feat(http/client): add hedging".

@@ -1,0 +1,106 @@
+name: 🐛 Bug report
+description: Something in titen doesn't work the way the docs say it should.
+title: "fix(<module>): "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! The more precisely we can reproduce it, the faster it gets fixed.
+        **Security issue?** Don't file it here: use [private reporting](https://github.com/jangkau-solusi-digital/titen/security/advisories/new).
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      description: Which titen module is affected?
+      options:
+        - core (titen, log, group)
+        - http/server
+        - http/client
+        - http/gin
+        - grpc/server
+        - grpc/client
+        - db/pgx
+        - db/sqlx
+        - db/redis
+        - queue/kafka
+        - queue/river
+        - queue/cron
+        - resilience (ratelimit, retry, breaker)
+        - titentest
+        - dashboards / Alloy (deploy)
+        - not sure
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: titen version
+      description: From your go.mod (e.g. v0.3.1). All modules share one version.
+      placeholder: v0.3.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: What went wrong?
+      multiple: true
+      options:
+        - Wrong or missing traces
+        - Wrong or missing metrics
+        - Wrong or missing logs
+        - A default is unsafe or surprising
+        - Crash, panic or hang
+        - Performance
+        - Graceful shutdown
+        - Docs are wrong or unclear
+        - Something else
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw. Paste logs, errors or a screenshot of the span/metric.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The smallest program or test that shows the problem. A failing test is the best bug report.
+      render: go
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Go version, OS/arch, backends (Grafana Alloy, OTel Collector, Tempo, Mimir…), relevant env vars (redact secrets!).
+      value: |
+        - Go:
+        - OS/arch:
+        - Telemetry backend:
+        - Relevant env (TITEN_*, OTEL_*):
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this isn't a duplicate.
+          required: true
+        - label: I removed secrets and personal data from everything I pasted.
+          required: true
+        - label: I'm willing to open a pull request to fix this.

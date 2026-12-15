@@ -1,0 +1,105 @@
+# golangci-lint v2 config for titen.
+# paralleltest/tparallel are off: tests that swap OTel globals or the base logger must not run in parallel.
+version: "2"
+
+run:
+  relative-path-mode: gitroot # exclusion paths below are relative to the repo root, not .config/
+  timeout: 5m
+  tests: true
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    # correctness / bugs
+    - bodyclose
+    - contextcheck
+    - errorlint        # %w, errors.Is/As instead of == / type switch
+    - exhaustive       # switch over domain enums (errs.Code)
+    - nilerr
+    - nilnil
+    - noctx            # http/sql calls without ctx
+    - rowserrcheck
+    - sqlclosecheck
+    - fatcontext
+    - spancheck        # otel spans End()ed, errors recorded
+    - durationcheck
+    - makezero
+    # security
+    - gosec
+    # library-specific
+    - zerologlint      # zerolog events without .Msg()/.Send()
+    - sloglint
+    - testifylint
+    - promlinter
+    - musttag
+    - depguard
+    # style / AI-slop guards
+    - gocritic
+    - revive
+    - misspell
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - intrange
+    - perfsprint
+    - errname
+    - nolintlint
+    - thelper
+    - copyloopvar
+  settings:
+    depguard:
+      rules:
+        main:
+          deny:
+            - pkg: github.com/pkg/errors
+              desc: use stdlib errors and fmt.Errorf %w
+            - pkg: github.com/sirupsen/logrus
+              desc: use zerolog
+            - pkg: go.uber.org/zap
+              desc: use zerolog
+            - pkg: github.com/golang/mock
+              desc: archived; use mockery (testify template)
+    exhaustive:
+      default-signifies-exhaustive: true
+    gosec:
+      excludes:
+        - G104 # covered by errcheck
+    revive:
+      rules:
+        # Every exported identifier and every package is documented; package docs live in doc.go.
+        - name: exported
+          arguments: [checkPrivateReceivers, sayRepetitiveInsteadOfStutters]
+        - name: package-comments
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    testifylint:
+      enable-all: true
+      disable:
+        - require-error # tests assert, never require: one failed check must not hide the rest of the case
+  exclusions:
+    generated: lax
+    presets: # no "comments" preset: it would hide missing doc comments
+      - std-error-handling
+      - common-false-positives
+    rules:
+      - path: _test\.go
+        linters: [gosec, noctx, unparam, perfsprint]
+      - path: (^|/)mocks/
+        linters: [all]
+      - path: log/log\.go
+        linters: [zerologlint] # Debug/Info/Warn/Error return events for the caller to dispatch
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+    goimports:
+      local-prefixes:
+        - github.com/jangkau-solusi-digital/titen
+  exclusions:
+    generated: lax

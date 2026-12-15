@@ -1,0 +1,75 @@
+# Git hooks: `make hooks` (needs pre-commit, e.g. `brew install pre-commit`). CI runs the same checks with `make check`,
+# so skipping a hook locally never skips enforcement. Go hooks call make, which runs in the Docker toolchain.
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+  - pre-push
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.13.9
+    hooks:
+      - id: commitizen
+        name: "Validate commit message (Conventional Commits)"
+        stages: [commit-msg]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint-docker
+        name: "Lint GitHub Actions workflows"
+
+  - repo: local
+    hooks:
+      - id: go-fmt
+        name: "Go: format + struct alignment (make fmt)"
+        entry: make fmt
+        language: system
+        files: \.go$
+        pass_filenames: false
+        require_serial: true
+      - id: go-tidy
+        name: "Go: go.mod tidy (make tidy-check)"
+        entry: make tidy-check
+        language: system
+        files: (^|/)go\.(mod|sum|work)$
+        pass_filenames: false
+      - id: go-lint
+        name: "Go: lint (make lint)"
+        entry: make lint
+        language: system
+        files: \.go$
+        pass_filenames: false
+        require_serial: true
+      - id: docs-lint
+        name: "Docs: markdownlint + render Mermaid diagrams (make docs-lint)"
+        entry: make docs-lint
+        language: system
+        files: \.md$
+        pass_filenames: false
+        require_serial: true
+      - id: go-check
+        name: "Go: all gates before push (make check)"
+        entry: make check
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

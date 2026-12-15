@@ -1,0 +1,21 @@
+go 1.27.5
+
+use (
+	.
+	./db/pgx
+	./db/redis
+	./db/sqlx
+	./examples/orders
+	./grpc/client
+	./grpc/server
+	./http/client
+	./http/gin
+	./http/server
+	./queue/cron
+	./queue/kafka
+	./queue/river
+	./resilience
+	./test/e2e
+	./titentest
+	./tools/docgen
+)
