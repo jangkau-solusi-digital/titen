@@ -6,8 +6,8 @@ require (
 	github.com/go-co-op/gocron/v2 v2.22.0
 	github.com/gofrs/uuid/v5 v5.5.1
 	github.com/google/uuid v1.6.0
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/titentest v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
+	github.com/jangkau-solusi-digital/titen/titentest v0.1.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/metric v1.47.0

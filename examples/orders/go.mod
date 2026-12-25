@@ -5,18 +5,18 @@ go 1.27.5
 require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/jackc/pgx/v5 v5.11.0
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/db/redis v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/db/sqlx v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/grpc/client v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/grpc/server v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/http/client v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/http/gin v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/http/server v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/queue/cron v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/queue/kafka v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/queue/river v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/resilience v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
+	github.com/jangkau-solusi-digital/titen/db/redis v0.1.0
+	github.com/jangkau-solusi-digital/titen/db/sqlx v0.1.0
+	github.com/jangkau-solusi-digital/titen/grpc/client v0.1.0
+	github.com/jangkau-solusi-digital/titen/grpc/server v0.1.0
+	github.com/jangkau-solusi-digital/titen/http/client v0.1.0
+	github.com/jangkau-solusi-digital/titen/http/gin v0.1.0
+	github.com/jangkau-solusi-digital/titen/http/server v0.1.0
+	github.com/jangkau-solusi-digital/titen/queue/cron v0.1.0
+	github.com/jangkau-solusi-digital/titen/queue/kafka v0.1.0
+	github.com/jangkau-solusi-digital/titen/queue/river v0.1.0
+	github.com/jangkau-solusi-digital/titen/resilience v0.1.0
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/redis/go-redis/v9 v9.23.0
 	github.com/riverqueue/river v0.49.0
@@ -54,7 +54,7 @@ require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/puddle/v2 v2.2.2 // indirect
-	github.com/jangkau-solusi-digital/titen/db/pgx v0.0.0-00010101000000-000000000000 // indirect
+	github.com/jangkau-solusi-digital/titen/db/pgx v0.1.0 // indirect
 	github.com/jonboulle/clockwork v0.5.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect

@@ -3,7 +3,7 @@ module github.com/jangkau-solusi-digital/titen/titentest
 go 1.27.5
 
 require (
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.47.0
