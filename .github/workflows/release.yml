@@ -7,11 +7,11 @@ name: Release
 
 on:
   pull_request:
-    paths: ["**.go", "**/go.mod", ".config/versions.yaml", "tools/release.sh", "tools/make/**"]
+    paths: ["**.go", "**/go.mod", ".config/versions.yaml", "tools/release.sh", "tools/make/**", ".github/workflows/release.yml"]
   push:
     branches: [main]
     paths: [".config/versions.yaml"]
-  workflow_dispatch: # re-run tagging for the current versions.yaml version (skips tags that exist)
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,19 +23,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # tags, to compare against the last release
+          persist-credentials: false
 
       - name: Cache tools built by make
-        uses: actions/cache@v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .cache/bin
           key: release-tools-${{ runner.os }}-${{ hashFiles('Makefile', 'tools/make/*.mk') }}
 
       - name: Incompatible API changes since the last release
+        shell: bash
         run: |
-          make api-diff | grep -v '^Ignoring internal' | tee api-diff.txt
+          make api-diff | sed '/^Ignoring internal/d' | tee api-diff.txt
           { echo '### API changes since the last release'; echo '```'; cat api-diff.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Release PR is consistent
@@ -52,7 +54,10 @@ jobs:
 
   release:
     name: Tag and publish
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(release): ')))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: release # holds RELEASE_SIGNING_KEY; its required reviewers approve each release
@@ -62,23 +67,38 @@ jobs:
       group: release
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
-      - name: Read the version
+      - name: Check release tags
         id: version
         run: |
           version=$(bash tools/release.sh version)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+          tag_list=$(bash tools/release.sh tags)
+          mapfile -t tags <<< "$tag_list"
+          count=0
+          for tag in "${tags[@]}"; do
+            ref="refs/tags/$tag"
+            if git show-ref --verify --quiet "$ref"; then
+              if [[ $(git cat-file -t "$ref") != tag || $(git rev-parse "$ref^{}") != "$GITHUB_SHA" ]]; then
+                echo "::error::Unexpected tag $tag at a different commit or without an annotation"
+                exit 1
+              fi
+              count=$((count + 1))
+            fi
+          done
+          if (( count == ${#tags[@]} )); then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::$version is already tagged, nothing to release"
+          elif (( count != 0 )); then
+            echo "::error::Only $count of ${#tags[@]} release tags exist"
+            exit 1
           fi
 
       - name: Cache tools built by make
         if: steps.version.outputs.exists != 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .cache/bin
           key: release-tools-${{ runner.os }}-${{ hashFiles('Makefile', 'tools/make/*.mk') }}
@@ -101,26 +121,31 @@ jobs:
       - name: Push the tags
         if: steps.version.outputs.exists != 'true'
         run: |
-          mapfile -t tags < <(bash tools/release.sh tags)
-          git push origin "${tags[@]/#/refs/tags/}"
+          tag_list=$(bash tools/release.sh tags)
+          mapfile -t tags <<< "$tag_list"
+          git push --atomic origin "${tags[@]/#/refs/tags/}"
 
       - name: Publish the GitHub release
-        if: steps.version.outputs.exists != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          if gh release view "$VERSION" --json isDraft --jq 'select(.isDraft == false) | .isDraft' | grep -qx false; then
+            exit 0
+          fi
           flags=(--verify-tag --generate-notes --title "titen $VERSION")
           case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
           gh release create "$VERSION" "${flags[@]}"
 
       - name: Warm proxy.golang.org
-        if: steps.version.outputs.exists != 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          for tag in $(bash tools/release.sh tags); do
+          tag_list=$(bash tools/release.sh tags)
+          mapfile -t tags <<< "$tag_list"
+          for tag in "${tags[@]}"; do
             dir=${tag%"$VERSION"}
             module="github.com/jangkau-solusi-digital/titen${dir:+/${dir%/}}"
-            curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "https://proxy.golang.org/$module/@v/$VERSION.info" && echo
+            curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "https://proxy.golang.org/$module/@v/$VERSION.info"
+            echo
           done

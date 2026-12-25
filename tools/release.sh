@@ -214,15 +214,17 @@ check_api_for_release() {
 
 # bump_versions commits versions.yaml and every go.mod at release_version as a single commit.
 bump_versions() {
-	local release_version=$1
+	local release_version=$1 base
+	base=$(git rev-parse HEAD)
 	# GNU sed: replace only the first "version:" line, the titen module set's.
 	sed -i "0,/^    version: .*/s//    version: $release_version/" "$VERSIONS"
-	git commit -q --no-verify -m "chore(release): $release_version" "$VERSIONS"
+	if ! git diff --quiet -- "$VERSIONS"; then
+		git commit -q --no-verify -m "chore(release): $release_version" "$VERSIONS"
+	fi
 	verify
 	multimod prerelease --versioning-file "$VERSIONS" --module-set-names "$MODULE_SET" \
 		--commit-to-different-branch=false
-	# multimod commits the go.mod bumps separately: squash both commits into one.
-	git reset -q --soft HEAD~2
+	git reset -q --soft "$base"
 	git commit -q --no-verify -m "chore(release): $release_version"
 }
 
@@ -278,8 +280,6 @@ main() {
 	fi
 
 	trap cleanup EXIT
-	# The repo is bind-mounted from the host, so its owner differs from the container user.
-	export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
 	cd "$(git rev-parse --show-toplevel)"
 
 	case "$command" in

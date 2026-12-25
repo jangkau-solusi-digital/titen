@@ -25,6 +25,11 @@ module-sets:
       - github.com/jangkau-solusi-digital/titen/queue/cron
 
 excluded-modules:
+  - github.com/jangkau-solusi-digital/titen/docs
   - github.com/jangkau-solusi-digital/titen/test/e2e
   - github.com/jangkau-solusi-digital/titen/examples/orders
   - github.com/jangkau-solusi-digital/titen/tools/docgen
+  - example.com/broken
+  - example.com/ws
+  - example.com/ws/http/server
+  - example.com/ws/examples/demo
