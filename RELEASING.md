@@ -90,9 +90,9 @@ Fix any finding before step 4. A secret that was ever committed must be revoked,
 ### 4. Make the repository public
 
 ```sh
-gh repo edit "$REPO" --visibility public --accept-visibility-change-consequences
+gh api -X PATCH "repos/$REPO" -f visibility=public
 gh repo edit "$REPO" --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false \
-  --delete-branch-on-merge
+  --delete-branch-on-merge --enable-discussions
 gh api -X PUT "repos/$REPO/private-vulnerability-reporting"
 gh api -X PATCH "repos/$REPO" --input - <<'EOF'
 {"security_and_analysis": {"secret_scanning": {"status": "enabled"},
@@ -101,12 +101,18 @@ EOF
 ```
 
 Squash-only merging matters: each commit on `main` becomes a line in the release notes. Private vulnerability
-reporting is the channel [SECURITY.md](.github/SECURITY.md) points to.
+reporting is the channel [SECURITY.md](.github/SECURITY.md) points to, and [CONTRIBUTING.md](CONTRIBUTING.md) sends
+questions to Discussions.
 
 ### 5. Protect `main` and the release tags
 
-`main` takes changes only through reviewed PRs with green checks. Release tags can be created but never moved or
-deleted, because the Go checksum database has recorded them forever.
+`main` takes changes only through PRs with green checks, and nobody can skip that. The review is a separate ruleset that
+admins can skip on a PR, because GitHub never counts the author's own approval: add `--admin` to `gh pr merge`.
+
+Release tags can be created but never moved or deleted, because the Go checksum database has recorded them forever.
+
+GitHub locks the repository for a few seconds after step 4. If a command fails with `Repository has been locked`, run
+that command again. Actor `5` is the repository admin role.
 
 ```sh
 gh api -X POST "repos/$REPO/rulesets" --input - <<'EOF'
@@ -114,11 +120,20 @@ gh api -X POST "repos/$REPO/rulesets" --input - <<'EOF'
  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
  "rules": [
    {"type": "deletion"}, {"type": "non_fast_forward"},
-   {"type": "pull_request", "parameters": {"required_approving_review_count": 1, "dismiss_stale_reviews_on_push": true,
+   {"type": "pull_request", "parameters": {"required_approving_review_count": 0, "dismiss_stale_reviews_on_push": true,
      "require_code_owner_review": false, "require_last_push_approval": false,
      "required_review_thread_resolution": true, "allowed_merge_methods": ["squash"]}},
    {"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": false,
      "required_status_checks": [{"context": "make check"}, {"context": "Conventional Commit title"}]}}]}
+EOF
+gh api -X POST "repos/$REPO/rulesets" --input - <<'EOF'
+{"name": "main review", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+ "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"}],
+ "rules": [
+   {"type": "pull_request", "parameters": {"required_approving_review_count": 1, "dismiss_stale_reviews_on_push": true,
+     "require_code_owner_review": false, "require_last_push_approval": false,
+     "required_review_thread_resolution": false, "allowed_merge_methods": ["squash"]}}]}
 EOF
 gh api -X POST "repos/$REPO/rulesets" --input - <<'EOF'
 {"name": "release tags", "target": "tag", "enforcement": "active",
