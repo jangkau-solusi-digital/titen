@@ -3,7 +3,7 @@ name: Release
 # Lockstep releases (see docs/content/docs/contributing/releasing.md):
 # - on pull requests: report incompatible API changes since the last tag, and check release PRs are consistent;
 # - when versions.yaml changes on main: tag every module at that commit (signed), push the tags, publish a
-#   GitHub release, and ask proxy.golang.org to fetch the new versions.
+#   GitHub release, and ask proxy.golang.org to fetch new versions for public repositories.
 
 on:
   pull_request:
@@ -138,6 +138,7 @@ jobs:
           gh release create "$VERSION" "${flags[@]}"
 
       - name: Warm proxy.golang.org
+        if: ${{ !github.event.repository.private }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
