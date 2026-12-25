@@ -55,7 +55,23 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .cache/bin
-          key: tools-${{ runner.os }}-${{ hashFiles('Makefile', 'tools/make/*.mk') }}
+          key: tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Makefile', 'tools/make/go.mk') }}
+
+      - name: Cache Go downloads and compiled packages
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ${{ runner.temp }}/titen-go/mod
+            ${{ runner.temp }}/titen-go/build
+          key: >-
+            go-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Makefile') }}-${{
+            hashFiles('go.work*', '**/go.mod', '**/go.sum') }}
+          restore-keys: go-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Makefile') }}-
 
       - name: Run every gate
-        run: make check
+        env:
+          GO_MOD_CACHE: ${{ runner.temp }}/titen-go/mod
+          GO_BUILD_CACHE: ${{ runner.temp }}/titen-go/build
+        run: |
+          mkdir -p "$GO_MOD_CACHE" "$GO_BUILD_CACHE"
+          make check
