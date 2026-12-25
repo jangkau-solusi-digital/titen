@@ -32,8 +32,9 @@ mermaid-check:
 
 # The site is built into .cache/site/titen, so root-relative links (/titen/...) resolve when lychee checks .cache/site.
 SITE := $(CACHE)/site
+HUGO_CACHE ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/titen/hugo
 HUGO = docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e HUGO_CACHEDIR=/tmp/hugo -e GOTOOLCHAIN=auto \
-	-v "$(CACHE)/hugo:/tmp/hugo" \
+	-v "$(HUGO_CACHE):/tmp/hugo" \
 	-v "$(ROOT):$(ROOT)" -w "$(ROOT)/docs" $(1) $(HUGO_IMAGE)
 
 .PHONY: docs-gen
@@ -42,13 +43,13 @@ docs-gen: ## Generate the package pages of the docs site from doc.go, doc commen
 
 .PHONY: docs
 docs: docs-gen ## Build the docs site into .cache/site/titen and check every internal link
-	@mkdir -p "$(SITE)/titen" "$(CACHE)/hugo"
+	@mkdir -p "$(SITE)/titen" "$(HUGO_CACHE)"
 	@$(call HUGO) --minify --panicOnWarning --cleanDestinationDir -d $(SITE)/titen
 	@docker run --rm -v "$(SITE):/site:ro" $(LYCHEE_IMAGE) --offline --no-progress --root-dir /site \
 		--index-files index.html /site/titen
 
 .PHONY: docs-serve
 docs-serve: docs-gen ## Preview the docs site with live reload at http://localhost:1313/titen/
-	@mkdir -p "$(CACHE)/hugo"
+	@mkdir -p "$(HUGO_CACHE)"
 	@$(call HUGO,-p 127.0.0.1:1313:1313 -t) server --bind 0.0.0.0 --disableFastRender
 
