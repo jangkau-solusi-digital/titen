@@ -44,6 +44,7 @@ GO_RUN = docker run --rm -i $(TTY) --network host \
 	-v "$(ROOT):$(ROOT)" -w "$(ROOT)" \
 	-v titen-gomod:/go/pkg/mod -v titen-gocache:/root/.cache/go-build \
 	-e GOFLAGS=-buildvcs=false -e GOTOOLCHAIN=local -e GOWORK="$(ROOT)/go.work" -e GOGC=50 \
+	-e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$(ROOT)" \
 	-e PATH="$(BIN):/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
 	$(foreach v,$(PASS_ENV),-e $(v)) $(GO_IMAGE)
 

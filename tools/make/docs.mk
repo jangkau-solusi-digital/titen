@@ -32,7 +32,8 @@ mermaid-check:
 
 # The site is built into .cache/site/titen, so root-relative links (/titen/...) resolve when lychee checks .cache/site.
 SITE := $(CACHE)/site
-HUGO = docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e HUGO_CACHEDIR=/tmp/hugo -v titen-hugocache:/tmp/hugo \
+HUGO = docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e HUGO_CACHEDIR=/tmp/hugo -e GOTOOLCHAIN=auto \
+	-v titen-hugocache:/tmp/hugo \
 	-v "$(ROOT):$(ROOT)" -w "$(ROOT)/docs" $(1) $(HUGO_IMAGE)
 
 .PHONY: docs-gen
