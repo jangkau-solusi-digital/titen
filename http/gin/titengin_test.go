@@ -87,8 +87,32 @@ func TestNew(t *testing.T) {
 
 			assert.Equal(t, http.StatusRequestEntityTooLarge, big.Code)
 			assert.Equal(t, http.StatusServiceUnavailable, slow.Code)
+			assert.Equal(t, "{\"message\":\"request timed out\",\"data\":{},\"errors\":[]}\n", slow.Body.String())
 			assert.Less(t, time.Since(start), time.Second)
 			assert.Equal(t, http.StatusNotFound, missing.Code)
+		})
+
+		t.Run("given an engine "+mode+" with an error writer when a handler times out then the writer answers once", func(t *testing.T) {
+			calls := 0
+			tt, h := setupEngineTest(t, mode, server.WithRequestTimeout(100*time.Millisecond), server.WithErrorWriter(
+				func(w http.ResponseWriter, r *http.Request, status int, reason string) {
+					calls++
+					assert.ErrorIs(t, r.Context().Err(), context.DeadlineExceeded)
+					assert.NotEmpty(t, titen.RequestID(r.Context()))
+					assert.Equal(t, http.StatusServiceUnavailable, status)
+					assert.Equal(t, server.ReasonTimeout, reason)
+					w.WriteHeader(status)
+					_, err := w.Write([]byte(reason))
+					assert.NoError(t, err)
+				},
+			))
+
+			rec := serve(h, httptest.NewRequest(http.MethodGet, "/slow", nil))
+
+			assert.Equal(t, 1, calls)
+			assert.Equal(t, http.StatusServiceUnavailable, rec.Code)
+			assert.Equal(t, server.ReasonTimeout, rec.Body.String())
+			tt.Metric("titen.http.server.rejected").Where("titen.reason", server.ReasonTimeout).HasCount(1)
 		})
 
 		t.Run("given an engine "+mode+" when bodies are bound then both tags apply and unknown fields fail", func(t *testing.T) {

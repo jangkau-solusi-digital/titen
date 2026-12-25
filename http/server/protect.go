@@ -23,9 +23,9 @@ func (s *stack) bodyLimit(next http.Handler) http.Handler {
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.ContentLength > limit {
-			countRejected(r.Context(), reasonBodyLimit)
+			countRejected(r.Context(), ReasonBodyTooLarge)
 			w.Header().Set("Connection", "close")
-			writeError(w, http.StatusRequestEntityTooLarge, "request body too large")
+			writeMiddlewareError(w, r, http.StatusRequestEntityTooLarge, ReasonBodyTooLarge, "request body too large")
 
 			return
 		}
@@ -48,11 +48,11 @@ func (s *stack) deadline(next http.Handler) http.Handler {
 		ctx, cancel := context.WithTimeout(r.Context(), d)
 		defer cancel()
 
-		next.ServeHTTP(w, r.WithContext(ctx))
+		r = r.WithContext(ctx)
+		next.ServeHTTP(w, r)
 
 		if st := stateFrom(ctx); !st.w.wroteHeader && errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			countRejected(ctx, reasonTimeout)
-			writeError(w, http.StatusServiceUnavailable, "request timed out")
+			WriteTimeout(w, r)
 		}
 	})
 }
@@ -66,7 +66,7 @@ func (s *stack) limitInFlight(next http.Handler) http.Handler {
 		s.bulkhead.ReportActive(ScopeName, "http.server.active_requests", "Number of active HTTP server requests.")
 
 		if !s.bulkhead.Acquire(r.Context()) {
-			reject(w, r, http.StatusServiceUnavailable, reasonOverloaded, "server overloaded", 1)
+			reject(w, r, http.StatusServiceUnavailable, ReasonOverloaded, "server overloaded", 1)
 			return
 		}
 		defer s.bulkhead.Release()
@@ -75,11 +75,11 @@ func (s *stack) limitInFlight(next http.Handler) http.Handler {
 	})
 }
 
-// reject answers a request the server refused to handle, with Retry-After and the standard JSON error body.
+// reject answers a request the server refused to handle and sets Retry-After.
 func reject(w http.ResponseWriter, r *http.Request, code int, reason, msg string, retryAfterSeconds int) {
 	countRejected(r.Context(), reason)
 	w.Header().Set("Retry-After", strconv.Itoa(retryAfterSeconds))
-	writeError(w, code, msg)
+	writeMiddlewareError(w, r, code, reason, msg)
 }
 
 func countRejected(ctx context.Context, reason string) {

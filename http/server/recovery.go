@@ -45,7 +45,7 @@ func recoverTo500(w http.ResponseWriter, r *http.Request) {
 	log.Error(ctx, "panic recovered", log.Err(err), log.Str("stack", string(stack)))
 
 	if st := stateFrom(ctx); !st.w.wroteHeader {
-		writeError(w, http.StatusInternalServerError, "internal server error")
+		writeMiddlewareError(w, r, http.StatusInternalServerError, ReasonPanic, "internal server error")
 	}
 }
 
@@ -64,7 +64,7 @@ func recoverOuter(rw *responseWriter, r *http.Request) {
 	log.Error(r.Context(), "panic recovered", log.Str("panic", fmt.Sprint(v)), log.Str("stack", string(debug.Stack())))
 
 	if !rw.wroteHeader {
-		writeError(rw, http.StatusInternalServerError, "internal server error")
+		writeMiddlewareError(rw, r, http.StatusInternalServerError, ReasonPanic, "internal server error")
 	}
 }
 

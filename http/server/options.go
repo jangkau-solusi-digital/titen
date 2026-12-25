@@ -98,6 +98,10 @@ func WithDrain(delay, budget time.Duration) Option {
 	}
 }
 
+// WithErrorWriter customizes middleware error responses. A nil writer uses the standard JSON body.
+// If the writer panics or returns before committing a response, titen writes the standard body.
+func WithErrorWriter(fn ErrorWriter) Option { return func(c *config) { c.errorWriter = fn } }
+
 // WithHSTS sends Strict-Transport-Security on every response (by default only on requests that arrived over TLS).
 // Use it when TLS terminates at a load balancer.
 func WithHSTS() Option { return func(c *config) { c.hsts = true } }

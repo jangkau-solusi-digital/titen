@@ -17,7 +17,7 @@ func WriteResponse(w http.ResponseWriter, code int, resp Response) {
 	envelope.Write(w, code, envelope.Body{Message: resp.Message, Data: resp.Data, Errors: resp.Errors})
 }
 
-// WriteError writes the standard error body with the given status, the same body the middleware uses for 413,
+// WriteError writes the standard error body with the given status, the default body the middleware uses for 413,
 // 429, 500 and 503:
 //
 //	{"message": msg, "data": {}, "errors": [...]}
@@ -27,6 +27,13 @@ func WriteResponse(w http.ResponseWriter, code int, resp Response) {
 // the body. To answer from an error instead, use WriteErr.
 func WriteError(w http.ResponseWriter, _ *http.Request, code int, msg string, problems ...ResponseError) {
 	writeError(w, code, msg, problems...)
+}
+
+// WriteTimeout lets adapters report a request deadline before their framework commits a response.
+// It counts the rejection and uses the middleware's configured error writer.
+func WriteTimeout(w http.ResponseWriter, r *http.Request) {
+	countRejected(r.Context(), ReasonTimeout)
+	writeMiddlewareError(w, r, http.StatusServiceUnavailable, ReasonTimeout, "request timed out")
 }
 
 // WriteErr answers with err, built with titen's errs package: the code's HTTP status (or a custom code's
@@ -62,6 +69,29 @@ func (r Response) MarshalJSON() ([]byte, error) { return envelope.Marshal(r.Mess
 // the X-Request-Id or X-Trace-Id response header in a support ticket.
 func writeError(w http.ResponseWriter, code int, msg string, problems ...ResponseError) {
 	WriteResponse(w, code, Response{Message: msg, Errors: problems})
+}
+
+func writeMiddlewareError(w http.ResponseWriter, r *http.Request, status int, reason, msg string) {
+	st := stateFrom(r.Context())
+	if st == nil || st.errorWriter == nil {
+		writeError(w, status, msg)
+		return
+	}
+
+	headers := w.Header().Clone()
+	defer func() {
+		if recover() != nil {
+			log.Error(r.Context(), "error writer panicked", log.Str("reason", reason))
+		}
+		if !st.w.wroteHeader {
+			clear(w.Header())
+			for key, values := range headers {
+				w.Header()[key] = values
+			}
+			writeError(w, status, msg)
+		}
+	}()
+	st.errorWriter(w, r, status, reason)
 }
 
 // addErrorToLine puts err on the request's canonical log line (with error_code and its stack), unless an error is

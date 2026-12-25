@@ -30,12 +30,12 @@ func (s *stack) rateLimit(next http.Handler) http.Handler {
 		switch {
 		case err != nil && s.cfg.rateFailClosed:
 			s.recordLimiterError(r, err)
-			reject(w, r, http.StatusServiceUnavailable, reasonRateLimitErr, "rate limiter unavailable", 1)
+			reject(w, r, http.StatusServiceUnavailable, ReasonRateLimitUnavailable, "rate limiter unavailable", 1)
 		case err != nil:
 			s.recordLimiterError(r, err)
 			next.ServeHTTP(w, r)
 		case !res.Allowed:
-			reject(w, r, http.StatusTooManyRequests, reasonRateLimit, "rate limit exceeded", res.RetryAfterSeconds())
+			reject(w, r, http.StatusTooManyRequests, ReasonRateLimit, "rate limit exceeded", res.RetryAfterSeconds())
 		default:
 			next.ServeHTTP(w, r)
 		}

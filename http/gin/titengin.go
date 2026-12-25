@@ -73,7 +73,7 @@ func reportRoute(c *gin.Context) {
 	case c.Writer.Written():
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
 		// gin writes 200 for a handler that wrote nothing, before http/server's deadline layer could answer.
-		server.WriteError(c.Writer, c.Request, http.StatusServiceUnavailable, "request timed out")
+		server.WriteTimeout(c.Writer, c.Request)
 	case len(c.Errors) > 0:
 		server.WriteErr(c.Writer, c.Request, c.Errors.Last().Err)
 	}

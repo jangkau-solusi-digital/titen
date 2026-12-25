@@ -84,9 +84,12 @@ func (s *stack) wrap(h http.Handler) http.Handler {
 // entry creates the request state, resolves the client IP and installs the outer panic recovery.
 func (s *stack) entry(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		st := &reqState{clientIP: clientip.Resolve(r.RemoteAddr, s.cfg.trusted, func() []string {
-			return r.Header.Values("X-Forwarded-For")
-		})}
+		st := &reqState{
+			errorWriter: s.cfg.errorWriter,
+			clientIP: clientip.Resolve(r.RemoteAddr, s.cfg.trusted, func() []string {
+				return r.Header.Values("X-Forwarded-For")
+			}),
+		}
 		rw := &responseWriter{ResponseWriter: w, st: st}
 		st.w = rw
 

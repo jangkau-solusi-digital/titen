@@ -64,6 +64,7 @@
 //     [WithRequestIDGenerator].
 //   - Clients behind a proxy: [WithTrustedProxies].
 //   - Rate limiting: [WithRateLimit], [WithRateLimiter], [WithRateLimitKey], [WithRateLimitFailClosed].
+//   - Middleware error bodies: [WithErrorWriter]. Use the reason constants to map rejections and panics to your API's error codes.
 //   - Browsers: [WithCORS], [WithCORSConfig], [WithHSTS], [WithSecurityHeader].
 //   - Logging: [WithBodyLogging], [WithoutBodyLogging] (env TITEN_ENV picks the default).
 //   - Admin and shutdown: [WithReadinessCheck], [WithMetricsHandler], [WithDrain] (env TITEN_DRAIN_DELAY,

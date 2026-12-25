@@ -37,14 +37,26 @@ const RequestIDAttr = reqid.Attr
 // HSTSValue is sent as Strict-Transport-Security with WithHSTS or on TLS requests.
 const HSTSValue = "max-age=63072000; includeSubDomains"
 
-// Rejection reasons recorded on titen.http.server.rejected{titen.reason}.
+// Reasons passed to ErrorWriter and used on the rejection metric where applicable.
 const (
-	reasonBodyLimit    = "body_too_large"
-	reasonOverloaded   = "overloaded"
-	reasonRateLimit    = "rate_limit"
-	reasonRateLimitErr = "rate_limit_unavailable"
-	reasonTimeout      = "timeout"
+	// ReasonBodyTooLarge means the declared body length exceeded the limit.
+	ReasonBodyTooLarge = "body_too_large"
+	// ReasonOverloaded means the server reached its in-flight request limit.
+	ReasonOverloaded = "overloaded"
+	// ReasonPanic means the server recovered a panic.
+	ReasonPanic = "panic"
+	// ReasonRateLimit means the request exceeded its rate limit.
+	ReasonRateLimit = "rate_limit"
+	// ReasonRateLimitUnavailable means the limiter failed and the server failed closed.
+	ReasonRateLimitUnavailable = "rate_limit_unavailable"
+	// ReasonTimeout means the request deadline expired before a response was written.
+	ReasonTimeout = "timeout"
 )
+
+// ErrorWriter writes the supplied status and a custom body for a middleware error. It may add headers
+// and should preserve headers already set by titen. Outer panic recovery may run without a request ID,
+// server span or logging bag on the request.
+type ErrorWriter func(w http.ResponseWriter, r *http.Request, status int, reason string)
 
 // Option configures New and Middleware. Zero options is a production-safe configuration.
 type Option func(*config)
@@ -80,6 +92,7 @@ type config struct {
 	bodyLog           *BodyLogConfig
 	rateKey           func(*http.Request) string
 	newRequestID      func() string
+	errorWriter       ErrorWriter
 	adminAddr         string
 	addr              string
 	checks            []admin.Check
@@ -104,10 +117,11 @@ type stateKey struct{}
 
 // reqState is the per-request state shared by the middleware layers. One allocation per request.
 type reqState struct {
-	spanCtx   context.Context // context carrying the server span, for titen.TraceKept
-	w         *responseWriter
-	reqBody   *capture // first bytes of the request body the handler read; nil unless body logging is on
-	route     string
-	requestID string
-	clientIP  string
+	spanCtx     context.Context // context carrying the server span, for titen.TraceKept
+	w           *responseWriter
+	reqBody     *capture // first bytes of the request body the handler read; nil unless body logging is on
+	errorWriter ErrorWriter
+	route       string
+	requestID   string
+	clientIP    string
 }
