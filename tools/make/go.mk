@@ -47,8 +47,11 @@ ci: tidy fmt docs-fix docs-lint build lint vet vuln test ## Run every gate, appl
 	@echo "✅ all gates passed"
 
 .PHONY: check
-check: docs-lint build tidy-check fmt-check lint vet vuln test ## Run every gate without changing files (CI, pre-push)
+check: docs-lint check-go ## Run every gate without changing files (CI, pre-push)
 	@echo "✅ all gates passed"
+
+.PHONY: check-go
+check-go: build tidy-check fmt-check lint vet vuln test ## Run only the Go gates of `make check`
 
 .PHONY: build
 build: ## Compile every module
