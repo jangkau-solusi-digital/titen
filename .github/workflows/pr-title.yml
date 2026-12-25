@@ -2,7 +2,7 @@ name: PR title
 
 # We squash-merge, so the PR title becomes the commit on main and the changelog entry: it must be a Conventional Commit.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
