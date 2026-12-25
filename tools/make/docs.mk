@@ -39,7 +39,7 @@ HUGO = docker run --rm -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e HUGO_CACHEDIR=/t
 
 .PHONY: docs-gen
 docs-gen: ## Generate the package pages of the docs site from doc.go, doc comments and examples
-	@$(GO_RUN) go run ./tools/docgen -out docs/content/docs/packages
+	@$(GO_RUN) bash -ec 'go run ./tools/docgen -out docs/content/docs/packages; chmod -R a+rX docs/content/docs/packages'
 
 .PHONY: docs
 docs: docs-gen ## Build the docs site into .cache/site/titen and check every internal link
