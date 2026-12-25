@@ -9,7 +9,6 @@ SHELL := /usr/bin/env bash
 
 GO_IMAGE          ?= golang:1.27.5-trixie
 GOLANGCI_VERSION  ?= v2.14.0
-BETTERALIGN_VER   ?= v0.16.3
 GOVULNCHECK_VER   ?= v1.11.0
 MDLINT_IMAGE      ?= davidanson/markdownlint-cli2:v0.18.1
 MERMAID_IMAGE     ?= minlag/mermaid-cli:11.12.0

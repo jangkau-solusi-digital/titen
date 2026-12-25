@@ -10,7 +10,7 @@ the same path, `go.work` active, module and build caches in Docker volumes). `ma
 
 | Task | Command |
 |---|---|
-| All gates, fixing what's mechanical (tidy, format, betteralign, then build, lint, vet, govulncheck, race tests) | `make ci` |
+| All gates, fixing what's mechanical (tidy, format, then build, lint, vet, govulncheck, race tests) | `make ci` |
 | All gates, read-only (what CI and the pre-push hook run) | `make check` |
 | Tests / lint / vet for one module | `make test PKG=./db/redis/...` · `make lint PKG=./db/redis/...` · `make vet PKG=./db/redis/...` |
 | Markdown and Mermaid diagrams | `make docs-lint` (markdownlint, then renders every diagram) · `make docs-fix` |
@@ -87,7 +87,7 @@ the same path, `go.work` active, module and build caches in Docker volumes). `ma
   methods → helpers. Methods grouped by receiver. Options sorted alphabetically in `options.go`.
 - **Readable bodies:** separate logical steps with a blank line (setup / validation / work / result); early returns over
   nesting; no clever one-liners that pack several statements on a line (one-line accessor methods are fine).
-- **Structs** are field-aligned (`betteralign -apply`, gate 4); comments on fields explain units and defaults.
+- **Structs:** comments on fields explain units and defaults.
 - Comments explain *why*. No references to research notes, agents, tickets or benchmarks environments in code comments.
 
 ## Documentation style (godoc and READMEs)

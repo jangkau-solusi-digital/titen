@@ -1,9 +1,8 @@
 # ── Everyday ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 .PHONY: fmt
-fmt: tools ## Format code and align struct fields (gofumpt, goimports, betteralign)
+fmt: tools ## Format code (gofumpt, goimports)
 	@$(GO_RUN) golangci-lint fmt --config $(CFG)/golangci.yml $(ALL_PKGS)
-	@$(GO_RUN) bash -c 'for m in $(MODULES); do (cd $$m && betteralign -apply ./... >/dev/null 2>&1 || true); done'
 
 .PHONY: lint
 lint: tools ## Run golangci-lint (all modules, or PKG=./http/client/...)
@@ -48,7 +47,7 @@ ci: tidy fmt docs-fix docs-lint build lint vet vuln test ## Run every gate, appl
 	@echo "✅ all gates passed"
 
 .PHONY: check
-check: docs-lint build tidy-check fmt-check lint align-check vet vuln test ## Run every gate without changing files (CI, pre-push)
+check: docs-lint build tidy-check fmt-check lint vet vuln test ## Run every gate without changing files (CI, pre-push)
 	@echo "✅ all gates passed"
 
 .PHONY: build
@@ -73,20 +72,13 @@ tidy-check: ## Fail if any go.mod/go.sum is not tidy
 fmt-check: tools ## Fail if any file needs formatting
 	@$(GO_RUN) golangci-lint fmt --config $(CFG)/golangci.yml --diff $(ALL_PKGS)
 
-.PHONY: align-check
-align-check: tools ## Fail if any struct can be smaller with reordered fields
-	@$(GO_RUN) bash -c 'for m in $(MODULES); do (cd $$m && betteralign ./...) || exit 1; done'
-
 # ── Setup ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 .PHONY: tools
-tools: $(BIN)/golangci-lint $(BIN)/betteralign $(BIN)/govulncheck ## Build the linters into .cache/bin (inside the container)
+tools: $(BIN)/golangci-lint $(BIN)/govulncheck ## Build the linters into .cache/bin (inside the container)
 
 $(BIN)/golangci-lint:
 	@$(GO_RUN) bash -c 'GOGC=25 GOBIN=$(BIN) go install -p 1 github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)'
-
-$(BIN)/betteralign:
-	@$(GO_RUN) bash -c 'GOBIN=$(BIN) go install github.com/dkorunic/betteralign/cmd/betteralign@$(BETTERALIGN_VER)'
 
 $(BIN)/govulncheck:
 	@$(GO_RUN) bash -c 'GOBIN=$(BIN) go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VER)'

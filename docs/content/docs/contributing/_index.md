@@ -8,7 +8,7 @@ Everything runs in Docker through the Makefile, so you only need Docker and make
 ```bash
 make          # list the commands
 make hooks    # install the git hooks
-make check    # every gate CI runs: build, tidy, format, lint, betteralign, vet, govulncheck, race tests
+make check    # every gate CI runs: build, tidy, format, lint, vet, govulncheck, race tests
 make docs-serve # preview this site at http://localhost:1313/titen/
 ```
 
