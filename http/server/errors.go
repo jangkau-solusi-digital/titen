@@ -79,9 +79,9 @@ func writeMiddlewareError(w http.ResponseWriter, r *http.Request, status int, re
 	}
 
 	headers := w.Header().Clone()
-	defer func() {
+	defer func(ctx context.Context) {
 		if recover() != nil {
-			log.Error(r.Context(), "error writer panicked", log.Str("reason", reason))
+			log.Error(ctx, "error writer panicked", log.Str("reason", reason))
 		}
 		if !st.w.wroteHeader {
 			clear(w.Header())
@@ -90,7 +90,7 @@ func writeMiddlewareError(w http.ResponseWriter, r *http.Request, status int, re
 			}
 			writeError(w, status, msg)
 		}
-	}()
+	}(r.Context())
 	st.errorWriter(w, r, status, reason)
 }
 

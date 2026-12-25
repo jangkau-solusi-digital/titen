@@ -87,7 +87,7 @@ func TestNew(t *testing.T) {
 
 			assert.Equal(t, http.StatusRequestEntityTooLarge, big.Code)
 			assert.Equal(t, http.StatusServiceUnavailable, slow.Code)
-			assert.Equal(t, "{\"message\":\"request timed out\",\"data\":{},\"errors\":[]}\n", slow.Body.String())
+			assert.JSONEq(t, `{"message":"request timed out","data":{},"errors":[]}`, slow.Body.String())
 			assert.Less(t, time.Since(start), time.Second)
 			assert.Equal(t, http.StatusNotFound, missing.Code)
 		})

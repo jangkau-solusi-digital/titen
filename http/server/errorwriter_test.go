@@ -63,6 +63,8 @@ func TestStack_ErrorWriter(t *testing.T) {
 		{
 			name: "given a denied request when served then the writer sees the rate limit",
 			args: args{options: func(t *testing.T) []server.Option {
+				t.Helper()
+
 				limiter := ratelimitmock.NewLimiter(t)
 				limiter.EXPECT().Allow(mock.Anything, mock.Anything).Return(ratelimit.Result{RetryAfter: time.Second}, nil).Once()
 
@@ -73,6 +75,8 @@ func TestStack_ErrorWriter(t *testing.T) {
 		{
 			name: "given a failed closed limiter when served then the writer sees the outage",
 			args: args{options: func(t *testing.T) []server.Option {
+				t.Helper()
+
 				limiter := ratelimitmock.NewLimiter(t)
 				limiter.EXPECT().Allow(mock.Anything, mock.Anything).Return(ratelimit.Result{}, assert.AnError).Once()
 
@@ -129,7 +133,8 @@ func TestStack_ErrorWriter(t *testing.T) {
 					assert.Equal(t, 1, calls)
 					assert.Equal(t, tt.want.reason, rec.Body.String())
 				} else {
-					assert.Equal(t, fmt.Sprintf("{\"message\":%q,\"data\":{},\"errors\":[]}\n", tt.want.message), rec.Body.String())
+					body := fmt.Sprintf("{\"message\":%q,\"data\":{},\"errors\":[]}\n", tt.want.message)
+					assert.Equal(t, body, rec.Body.String())
 				}
 			}
 			if tt.want.reason != server.ReasonPanic {
@@ -185,7 +190,7 @@ func TestStack_ErrorWriterFallback(t *testing.T) {
 			if action == "panic after committing" {
 				assert.Equal(t, "custom", rec.Body.String())
 			} else {
-				assert.Equal(t, "{\"message\":\"request body too large\",\"data\":{},\"errors\":[]}\n", rec.Body.String())
+				assert.JSONEq(t, `{"message":"request body too large","data":{},"errors":[]}`, rec.Body.String())
 			}
 		})
 	}
