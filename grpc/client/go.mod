@@ -9,9 +9,9 @@ replace github.com/jangkau-solusi-digital/titen/resilience => ../../resilience
 replace github.com/jangkau-solusi-digital/titen/titentest => ../../titentest
 
 require (
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/resilience v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/titentest v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
+	github.com/jangkau-solusi-digital/titen/resilience v0.1.0
+	github.com/jangkau-solusi-digital/titen/titentest v0.1.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0
 	go.opentelemetry.io/otel v1.47.0

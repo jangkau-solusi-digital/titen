@@ -6,9 +6,9 @@ replace github.com/jangkau-solusi-digital/titen => ../..
 
 require (
 	github.com/gofrs/uuid/v5 v5.5.1
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/resilience v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/titentest v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
+	github.com/jangkau-solusi-digital/titen/resilience v0.1.0
+	github.com/jangkau-solusi-digital/titen/titentest v0.1.0
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0

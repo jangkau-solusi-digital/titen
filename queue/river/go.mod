@@ -4,8 +4,8 @@ go 1.27.5
 
 require (
 	github.com/jackc/pgx/v5 v5.11.0
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/titentest v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
+	github.com/jangkau-solusi-digital/titen/titentest v0.1.0
 	github.com/riverqueue/river v0.49.0
 	github.com/riverqueue/river/riverdriver/riverdatabasesql v0.49.0
 	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.49.0

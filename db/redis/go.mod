@@ -3,9 +3,9 @@ module github.com/jangkau-solusi-digital/titen/db/redis
 go 1.27.5
 
 require (
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/resilience v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/titentest v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
+	github.com/jangkau-solusi-digital/titen/resilience v0.1.0
+	github.com/jangkau-solusi-digital/titen/titentest v0.1.0
 	github.com/redis/go-redis/extra/redisotel/v9 v9.23.0
 	github.com/redis/go-redis/v9 v9.23.0
 	github.com/stretchr/testify v1.12.1

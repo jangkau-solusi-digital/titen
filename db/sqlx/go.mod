@@ -4,9 +4,9 @@ go 1.27.5
 
 require (
 	github.com/jackc/pgx/v5 v5.11.0
-	github.com/jangkau-solusi-digital/titen v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/db/pgx v0.0.0-00010101000000-000000000000
-	github.com/jangkau-solusi-digital/titen/titentest v0.0.0-00010101000000-000000000000
+	github.com/jangkau-solusi-digital/titen v0.1.0
+	github.com/jangkau-solusi-digital/titen/db/pgx v0.1.0
+	github.com/jangkau-solusi-digital/titen/titentest v0.1.0
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/shopspring/decimal v1.5.0
 	github.com/stretchr/testify v1.12.1
