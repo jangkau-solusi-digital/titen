@@ -90,9 +90,9 @@ Fix any finding before step 4. A secret that was ever committed must be revoked,
 ### 4. Make the repository public
 
 ```sh
-gh repo edit "$REPO" --visibility public --accept-visibility-change-consequences
+gh api -X PATCH "repos/$REPO" -f visibility=public
 gh repo edit "$REPO" --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false \
-  --delete-branch-on-merge
+  --delete-branch-on-merge --enable-discussions
 gh api -X PUT "repos/$REPO/private-vulnerability-reporting"
 gh api -X PATCH "repos/$REPO" --input - <<'EOF'
 {"security_and_analysis": {"secret_scanning": {"status": "enabled"},
@@ -101,12 +101,16 @@ EOF
 ```
 
 Squash-only merging matters: each commit on `main` becomes a line in the release notes. Private vulnerability
-reporting is the channel [SECURITY.md](.github/SECURITY.md) points to.
+reporting is the channel [SECURITY.md](.github/SECURITY.md) points to, and [CONTRIBUTING.md](CONTRIBUTING.md) sends
+questions to Discussions.
 
 ### 5. Protect `main` and the release tags
 
 `main` takes changes only through reviewed PRs with green checks. Release tags can be created but never moved or
 deleted, because the Go checksum database has recorded them forever.
+
+GitHub locks the repository for a few seconds after step 4. If a command fails with `Repository has been locked`, run
+that command again.
 
 ```sh
 gh api -X POST "repos/$REPO/rulesets" --input - <<'EOF'
