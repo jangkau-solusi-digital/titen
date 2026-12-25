@@ -40,7 +40,7 @@ repos:
   - repo: local
     hooks:
       - id: go-fmt
-        name: "Go: format + struct alignment (make fmt)"
+        name: "Go: format (make fmt)"
         entry: make fmt
         language: system
         files: \.go$

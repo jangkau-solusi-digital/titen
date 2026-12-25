@@ -9,8 +9,7 @@ SHELL := /usr/bin/env bash
 
 GO_IMAGE          ?= golang:1.27.5-trixie
 GOLANGCI_VERSION  ?= v2.14.0
-BETTERALIGN_VER   ?= latest
-GOVULNCHECK_VER   ?= latest
+GOVULNCHECK_VER   ?= v1.11.0
 MDLINT_IMAGE      ?= davidanson/markdownlint-cli2:v0.18.1
 MERMAID_IMAGE     ?= minlag/mermaid-cli:11.12.0
 HUGO_IMAGE        ?= ghcr.io/gohugoio/hugo:v0.170.1
@@ -40,9 +39,11 @@ VULN_ALLOW ?= GO-2026-5932
 PASS_ENV := TITEN_TEST_PG_DSN TITEN_TEST_REDIS_ADDR TITEN_TEST_KAFKA_BROKERS
 
 TTY := $(shell [ -t 0 ] && echo -t)
+GO_MOD_CACHE   ?= titen-gomod
+GO_BUILD_CACHE ?= titen-gocache
 GO_RUN = docker run --rm -i $(TTY) --network host \
 	-v "$(ROOT):$(ROOT)" -w "$(ROOT)" \
-	-v titen-gomod:/go/pkg/mod -v titen-gocache:/root/.cache/go-build \
+	-v "$(GO_MOD_CACHE):/go/pkg/mod" -v "$(GO_BUILD_CACHE):/root/.cache/go-build" \
 	-e GOFLAGS=-buildvcs=false -e GOTOOLCHAIN=local -e GOWORK="$(ROOT)/go.work" -e GOGC=50 \
 	-e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$(ROOT)" \
 	-e PATH="$(BIN):/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \

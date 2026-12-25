@@ -61,8 +61,8 @@ builds and tests still go through `make`.
 
 | Command | What it does |
 |---|---|
-| `make check` | every gate, read-only: docs, build, tidy, format, lint, betteralign, vet, govulncheck, race tests (this is what CI runs) |
-| `make ci` | the same gates, but fixes what's mechanical first (formatting, struct alignment, `go mod tidy`) |
+| `make check` | every gate, read-only: docs, build, tidy, format, lint, vet, govulncheck, race tests (this is what CI runs) |
+| `make ci` | the same gates, but fixes what's mechanical first (formatting, `go mod tidy`) |
 | `make docs-lint` / `make docs-fix` | lint every Markdown file and render every Mermaid diagram / fix what can be fixed |
 | `make test PKG=./http/client/...` | tests for one module |
 | `make lint PKG=./http/client/...` | lint one module |

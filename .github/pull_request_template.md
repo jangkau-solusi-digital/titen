@@ -61,7 +61,7 @@ make check
 
 ### Always
 
-- [ ] `make check` passes locally (build, tidy, format, lint, betteralign, vet, govulncheck, race tests)
+- [ ] `make check` passes locally (build, tidy, format, lint, vet, govulncheck, race tests)
 - [ ] Tests cover the change (and prove the bug is fixed, for a `fix`)
 - [ ] Docs updated: `doc.go`, the module README, and `example_test.go` where the API changed
 - [ ] The PR title is a Conventional Commit
